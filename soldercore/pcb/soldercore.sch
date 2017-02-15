@@ -29,11 +29,7 @@ LIBS:atmel
 LIBS:contrib
 LIBS:valves
 LIBS:dc-dc
-LIBS:tps60403
-LIBS:op1177
-LIBS:arduino
-LIBS:vn5050
-LIBS:soldercore-cache
+LIBS:user
 EELAYER 25 0
 EELAYER END
 $Descr A3 16535 11693
