@@ -1,0 +1,4 @@
+(fp_lib_table
+  (lib (name w_conn_mkds)(type Legacy)(uri "$(KIPRJMOD)\\library\\w_conn_mkds.mod")(options "")(descr ""))
+  (lib (name library)(type KiCad)(uri "$(KIPRJMOD)\\library")(options "")(descr ""))
+)
