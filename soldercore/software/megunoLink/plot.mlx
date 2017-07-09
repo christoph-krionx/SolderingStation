@@ -120,7 +120,7 @@
         <display-name>Serial Connection</display-name>
         <port-name>
           <type>Fixed</type>
-          <port>COM6</port>
+          <port>COM5</port>
         </port-name>
         <baud-rate>57600</baud-rate>
         <data-bits>8</data-bits>
@@ -135,7 +135,7 @@
   </serial-sources>
   <windows>
     <window>
-      <DockPanel FormatVersion="1.0" DockLeftPortion="0.15" DockRightPortion="0.0970031545741325" DockTopPortion="0.25" DockBottomPortion="0.25" ActiveDocumentPane="3" ActivePane="3">
+      <DockPanel FormatVersion="1.0" DockLeftPortion="0.15" DockRightPortion="0.0970031545741325" DockTopPortion="0.25" DockBottomPortion="0.25" ActiveDocumentPane="1" ActivePane="1">
         <Contents Count="6">
           <Content ID="0" PersistString="VisualizerToolbox" AutoHidePortion="0.0970031545741325" IsHidden="False" IsFloat="False" />
           <Content ID="1" PersistString="Startup" AutoHidePortion="0.25" IsHidden="False" IsFloat="False">
@@ -197,9 +197,9 @@
               </font>
             </title>
             <x-axis>
-              <minimum>42775.622569444589</minimum>
-              <maximum>42775.624224537052</maximum>
-              <major-step>30</major-step>
+              <minimum>42836.953715277836</minimum>
+              <maximum>42836.954282407183</maximum>
+              <major-step>15</major-step>
               <minor-step>5</minor-step>
               <major-unit>Second</major-unit>
               <minor-unit>Second</minor-unit>
@@ -219,9 +219,9 @@
             </x-axis>
             <y-axis>
               <minimum>0</minimum>
-              <maximum>600</maximum>
-              <major-step>100</major-step>
-              <minor-step>20</minor-step>
+              <maximum>249.99999999999997</maximum>
+              <major-step>50</major-step>
+              <minor-step>10</minor-step>
               <major-unit>Day</major-unit>
               <minor-unit>Day</minor-unit>
               <minimum-auto>true</minimum-auto>

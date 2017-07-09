@@ -24,7 +24,7 @@ static volatile uint8_t ambient_temp;
 double Setpoint, Input, Output;
 
 //Specify the links and initial tuning parameters
-double Kp=50, Ki=0, Kd=0;
+double Kp=2, Ki=1, Kd=0; //p=50
 PID myPID(&Input, &Output, &Setpoint, Kp, Ki, Kd, DIRECT);
 
 void setup(void);
@@ -39,10 +39,11 @@ uint16_t ADC_Read_Avg(uint8_t);
 void mainsTrigger()
 {
   FET_OFF;
+  LED_OFF;
 
   // poti defines setpoint for pid
   //poti_adc_val = ADC_Read_Avg(POTI); 
-  poti_adc_val = 360;
+  poti_adc_val = 210;
   
   if (poti_adc_val > 450)
   {
@@ -72,6 +73,7 @@ void zeroCrossing()
   {
     pwm_cnt = pwm_cnt - 100;
     FET_ON;
+    LED_ON;
   }
 
   // fet is activated - following code has to be finished (=set busy to zero)
@@ -82,7 +84,7 @@ void zeroCrossing()
     
     // filter input signal
     tmp = (thermo_adc_val - thermo_adc_fil);
-    thermo_adc_fil = thermo_adc_fil + tmp/4;
+    thermo_adc_fil = thermo_adc_fil + tmp/8;
 
     // convert adc value to temp and feed to pid
     thermo_temp = THERMO_K * thermo_adc_fil + THERMO_D - ambient_temp;
@@ -108,7 +110,6 @@ void loop() {
   if (send_vals == 1)
   {
     send_vals = 0;
-    
     Serial.print("{TIMEPLOT:Thermo|D|Thermo|T|");
     Serial.print(thermo_temp);
     Serial.print("}\n");
@@ -117,9 +118,9 @@ void loop() {
     Serial.print(pwm_val);
     Serial.print("}\n");
 
-    Serial.print("{TIMEPLOT:Thermo|D|Thermo_ADC|T|");
-    Serial.print(thermo_adc_fil);
-    Serial.print("}\n");
+    //Serial.print("{TIMEPLOT:Thermo|D|Thermo_ADC|T|");
+    //Serial.print(thermo_adc_val);
+    //Serial.print("}\n");
 
     Serial.print("{TIMEPLOT:Thermo|D|Setpoint|T|");
     Serial.print(poti_adc_val);
@@ -165,6 +166,10 @@ void setup() {
   // configure fet out signal as output (PD4, D4)
   PORTD &= ~(1 << PD4);
   DDRD |= (1 << PD4);
+
+  // configure led out signal as output (PD5, D5)
+  PORTD &= ~(1 << PD5);
+  DDRD |= (1 << PD5);
 
   // configure INT0 to react to the falling edge
   EICRA = (1 << ISC01);
@@ -244,7 +249,7 @@ uint16_t ADC_Read( uint8_t channel )
 uint16_t ADC_Read_Avg( uint8_t channel)
 {
   uint32_t sum = 0;
-  uint8_t nsamples = 8;
+  uint8_t nsamples = 16;
 
   for (uint8_t i = 0; i < nsamples; ++i ) {
     sum += ADC_Read( channel );
