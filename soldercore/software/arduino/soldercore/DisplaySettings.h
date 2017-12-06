@@ -1,0 +1,10 @@
+#ifndef DISPLAYSETTINGS_H
+#define DISPLAYSETTINGS_H
+
+#define OLED_RESET  4
+
+#define FONTSIZE_SETPOINT 2
+#define FONTSIZE_CURRENT  5
+#define FONTSIZE_UNIT     2
+
+#endif

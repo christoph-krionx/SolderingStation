@@ -4,6 +4,13 @@
 #include "defines.h"
 #include "PID_v1.h"
 
+#define USE_DISPLAY
+
+#ifdef USE_DISPLAY
+#include "SolderingDisplaySSD1306.h"
+SolderingDisplaySSD1306 ironDisplay;
+tIronState ironState;
+#endif
 
 static volatile uint8_t busy;
 static volatile uint8_t state;
@@ -125,7 +132,14 @@ void loop() {
     Serial.print("{TIMEPLOT:Thermo|D|Setpoint|T|");
     Serial.print(poti_adc_val);
     Serial.print("}\n");
-    
+
+    ironState.setpointTemperature = poti_adc_val;
+    ironState.currentTemperature = thermo_temp;
+    ironState.power = pwm_val;
+
+    #ifdef USE_DISPLAY
+    ironDisplay.update(ironState);
+    #endif
     
     /*
     Serial.print("\npwm_val:");
@@ -195,6 +209,10 @@ void setup() {
 
   ADC_init();
   Serial.begin(57600);
+
+  #ifdef USE_DISPLAY
+  ironDisplay.begin();
+  #endif
 
   // init PID
   Input = 25;
@@ -332,5 +350,3 @@ ISR(TIMER0_OVF_vect)
       }
 
 }
-
-
