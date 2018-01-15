@@ -4,12 +4,23 @@
 #include "defines.h"
 #include "PID_v1.h"
 
+
 #define USE_DISPLAY
+#define USE_ENCODER
+
 
 #ifdef USE_DISPLAY
 #include "SolderingDisplaySSD1306.h"
 SolderingDisplaySSD1306 ironDisplay;
 tIronState ironState;
+#endif
+
+#ifdef USE_ENCODER
+#include "Encoder.h"
+#define ENCODER_STEP_SIZE 4
+//Connect Encoder to Pins 11 and 12
+Encoder rotEncoder(11, 12);
+int32_t rotVal = -999;
 #endif
 
 static volatile uint8_t busy;
@@ -45,16 +56,27 @@ uint16_t ADC_Read_Avg(uint8_t);
 
 void mainsTrigger()
 {
+  
   FET_OFF;
   LED_OFF;
 
   // poti defines setpoint for pid
   //poti_adc_val = ADC_Read_Avg(POTI); 
-  poti_adc_val = 210;
   
-  if (poti_adc_val > 450)
+  #ifdef USE_ENCODER
+  poti_adc_val = 210 + (rotVal/ENCODER_STEP_SIZE) * 10;
+  #else
+  poti_adc_val = 210;
+  #endif
+  
+  if (poti_adc_val > 400)
   {
-    poti_adc_val = 450;
+    poti_adc_val = 400;
+  }
+
+  if (poti_adc_val < 0)
+  {
+    poti_adc_val = 0;
   }
   
   Setpoint = poti_adc_val;
@@ -114,6 +136,16 @@ void zeroCrossing()
 
 void loop() {
   // put your main code here, to run repeatedly:
+  #ifdef USE_ENCODER
+  int32_t rotValNew;
+  rotValNew = rotEncoder.read();
+  
+  if ( rotValNew != rotVal)
+  {
+    rotVal = rotValNew;
+  }
+  #endif
+  
   if (send_vals == 1)
   {
     send_vals = 0;
