@@ -23,6 +23,7 @@ class SolderingDisplaySSD1306 : public SolderingDisplay
     private:
         void drawSetpointTemperature (int temperature);
         void drawCurrentTemperature (int temperature);
+        void drawNotConnected (void);
         void drawPowerBar (int power);
 };
 #endif

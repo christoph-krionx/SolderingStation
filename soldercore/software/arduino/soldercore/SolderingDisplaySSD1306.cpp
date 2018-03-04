@@ -12,7 +12,12 @@ void SolderingDisplaySSD1306::update(tIronState state)
   display.setTextColor(WHITE);
   
   this->drawSetpointTemperature(state.setpointTemperature);
-  this->drawCurrentTemperature(state.currentTemperature);
+  
+  if(state.isConnected)
+    this->drawCurrentTemperature(state.currentTemperature);
+  else
+    this->drawNotConnected();
+  
   this->drawPowerBar(state.power);
 
   // refresh display
@@ -29,8 +34,16 @@ void SolderingDisplaySSD1306::drawSetpointTemperature(int temperature)
 
 void SolderingDisplaySSD1306::drawCurrentTemperature(int temperature)
 {
-  display.setTextSize(FONTSIZE_CURRENT);
+  display.setTextSize(FONTSIZE_CURRENT);  
   display.print(temperature, DEC);
+  display.setTextSize(FONTSIZE_UNIT);
+  display.print((char)247);display.print("C");
+}
+
+void SolderingDisplaySSD1306::drawNotConnected(void)
+{
+  display.setTextSize(FONTSIZE_CURRENT);  
+  display.print("---");
   display.setTextSize(FONTSIZE_UNIT);
   display.print((char)247);display.print("C");
 }

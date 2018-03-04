@@ -5,7 +5,8 @@ typedef struct tIronState
 {
   uint16_t setpointTemperature;
   uint16_t currentTemperature;
-  uint8_t power;  
+  uint8_t power;
+  bool isConnected;  
 };
 
 // abstract class SolderingDisplay

@@ -15,6 +15,16 @@
 
 #define PWM_MAX         60
 
+#define HIBERNATION_PIN  6
+
+// temperature settings / limits
+#define MIN_TEMP          200
+#define MAX_TEMP          400
+#define HIBERNATION_TEMP  100
+#define DEFAULT_TEMP      210
+
+#define IRON_CONNECTED_TRHD 600
+
 // ADC channels
 #define POTI            2
 #define THERMOCOUPLE    0

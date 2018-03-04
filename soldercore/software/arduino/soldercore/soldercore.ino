@@ -6,7 +6,7 @@
 
 
 #define USE_DISPLAY
-#define USE_ENCODER
+//#define USE_ENCODER
 
 
 #ifdef USE_DISPLAY
@@ -52,7 +52,7 @@ void mainsTrigger(void);
 void zeroCrossing(void);
 void ADC_Init(void);
 uint16_t ADC_Read(uint8_t);
-uint16_t ADC_Read_Avg(uint8_t);
+uint16_t ADC_Read_Avg(uint8_t, uint8_t);
 
 void mainsTrigger()
 {
@@ -60,23 +60,29 @@ void mainsTrigger()
   FET_OFF;
   LED_OFF;
 
-  // poti defines setpoint for pid
-  //poti_adc_val = ADC_Read_Avg(POTI); 
-  
-  #ifdef USE_ENCODER
-  poti_adc_val = 210 + (rotVal/ENCODER_STEP_SIZE) * 10;
-  #else
-  poti_adc_val = 210;
-  #endif
-  
-  if (poti_adc_val > 400)
+  if(!digitalRead(HIBERNATION_PIN))
   {
-    poti_adc_val = 400;
+    #ifdef USE_ENCODER
+    poti_adc_val = DEFAULT_TEMP + (rotVal/ENCODER_STEP_SIZE) * 10;
+    #else
+    // poti defines setpoint for pid
+    poti_adc_val = ADC_Read_Avg(POTI, 128); 
+    poti_adc_val = map(poti_adc_val, 0, 1023, MIN_TEMP, MAX_TEMP);
+    #endif
+    
+    if (poti_adc_val > MAX_TEMP)
+    {
+      poti_adc_val = MAX_TEMP;
+    }
+  
+    if (poti_adc_val < MIN_TEMP)
+    {
+      poti_adc_val = MIN_TEMP;
+    }
   }
-
-  if (poti_adc_val < 0)
+  else
   {
-    poti_adc_val = 0;
+    poti_adc_val = HIBERNATION_TEMP;
   }
   
   Setpoint = poti_adc_val;
@@ -94,7 +100,12 @@ void mainsTrigger()
 void zeroCrossing()
 {
   // read thermocouple right before switching on the fet
-  thermo_adc_val = ADC_Read_Avg(THERMOCOUPLE);
+  thermo_adc_val = ADC_Read_Avg(THERMOCOUPLE, 16);
+
+  if(thermo_adc_val > IRON_CONNECTED_TRHD)
+    ironState.isConnected = false;
+  else
+    ironState.isConnected = true;
   
   // switch fet depending on requested pwm value
   pwm_cnt = pwm_cnt + pwm_val;
@@ -241,6 +252,9 @@ void setup() {
 
   ADC_init();
   Serial.begin(57600);
+  
+  pinMode(HIBERNATION_PIN, INPUT);
+  digitalWrite(HIBERNATION_PIN, HIGH);
 
   #ifdef USE_DISPLAY
   ironDisplay.begin();
@@ -296,10 +310,9 @@ uint16_t ADC_Read( uint8_t channel )
 }
 
 /* ADC Mehrfachmessung mit Mittelwertbbildung */
-uint16_t ADC_Read_Avg( uint8_t channel)
+uint16_t ADC_Read_Avg( uint8_t channel, uint8_t nsamples)
 {
   uint32_t sum = 0;
-  uint8_t nsamples = 16;
 
   for (uint8_t i = 0; i < nsamples; ++i ) {
     sum += ADC_Read( channel );
