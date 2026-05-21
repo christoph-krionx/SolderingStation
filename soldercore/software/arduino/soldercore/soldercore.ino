@@ -5,13 +5,13 @@
 #include "PID_v1.h"
 
 
-#define USE_DISPLAY
+//#define USE_DISPLAY
 //#define USE_ENCODER
 
 
 #ifdef USE_DISPLAY
-#include "SolderingDisplaySSD1306.h"
-SolderingDisplaySSD1306 ironDisplay;
+//#include "SolderingDisplaySSD1306.h"
+//SolderingDisplaySSD1306 ironDisplay;
 tIronState ironState;
 #endif
 
@@ -102,11 +102,13 @@ void zeroCrossing()
   // read thermocouple right before switching on the fet
   thermo_adc_val = ADC_Read_Avg(THERMOCOUPLE, 16);
 
+/*
   if(thermo_adc_val > IRON_CONNECTED_TRHD)
     ironState.isConnected = false;
   else
     ironState.isConnected = true;
-  
+
+*/
   // switch fet depending on requested pwm value
   pwm_cnt = pwm_cnt + pwm_val;
   if (pwm_cnt > 100)
@@ -176,9 +178,9 @@ void loop() {
     Serial.print(poti_adc_val);
     Serial.print("}\n");
 
-    ironState.setpointTemperature = poti_adc_val;
-    ironState.currentTemperature = thermo_temp;
-    ironState.power = pwm_val;
+    //ironState.setpointTemperature = poti_adc_val;
+    //ironState.currentTemperature = thermo_temp;
+    //ironState.power = pwm_val;
 
     #ifdef USE_DISPLAY
     ironDisplay.update(ironState);
